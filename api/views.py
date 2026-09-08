@@ -2,14 +2,21 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+from rest_framework.pagination import PageNumberPagination
 from django.db import models as django_models
 from .models import Credential
 from .serializers import CredentialSerializer
+
+# Disable pagination completely
+class NoPagination(PageNumberPagination):
+    page_size = None  # No page size limit
+    max_page_size = None  # No maximum
 
 class CredentialViewSet(viewsets.ModelViewSet):
     queryset = Credential.objects.all()
     serializer_class = CredentialSerializer
     permission_classes = [AllowAny]
+    pagination_class = None  # This removes pagination completely
     
     @action(detail=False, methods=['get'])
     def search(self, request):
