@@ -9,14 +9,14 @@ from .serializers import CredentialSerializer
 
 # Disable pagination completely
 class NoPagination(PageNumberPagination):
-    page_size = None  # No page size limit
-    max_page_size = None  # No maximum
+    page_size = None
+    max_page_size = None
 
 class CredentialViewSet(viewsets.ModelViewSet):
     queryset = Credential.objects.all()
     serializer_class = CredentialSerializer
     permission_classes = [AllowAny]
-    pagination_class = None  # This removes pagination completely
+    pagination_class = None
     
     @action(detail=False, methods=['get'])
     def search(self, request):
@@ -83,7 +83,7 @@ class CredentialViewSet(viewsets.ModelViewSet):
         return Response({
             'imported': len(imported),
             'failed': len(failed),
-            'failed_items': failed[:10]  # Limit to avoid huge response
+            'failed_items': failed[:10]
         })
     
     @action(detail=False, methods=['get'])
@@ -96,7 +96,6 @@ class CredentialViewSet(viewsets.ModelViewSet):
             'file': self.get_queryset().filter(data_type='file').count(),
         }
         
-        # Get all tags
         all_tags = []
         for cred in self.get_queryset():
             if cred.tags:
@@ -106,13 +105,12 @@ class CredentialViewSet(viewsets.ModelViewSet):
         for tag in all_tags:
             tag_counts[tag] = tag_counts.get(tag, 0) + 1
         
-        # Sort tags by count
         sorted_tags = sorted(tag_counts.items(), key=lambda x: x[1], reverse=True)
         
         return Response({
             'total': total,
             'by_type': by_type,
-            'tags': dict(sorted_tags[:10]),  # Top 10 tags
+            'tags': dict(sorted_tags[:10]),
             'total_size': self._calculate_total_size()
         })
     
@@ -129,7 +127,6 @@ class CredentialViewSet(viewsets.ModelViewSet):
         """Duplicate a credential"""
         original = self.get_object()
         
-        # Create a copy
         duplicate_data = {
             'name_of_field': f"{original.name_of_field} (Copy)",
             'data': original.data,
